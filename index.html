@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ed">
+  <title>Velvet Mirror — Salon appointments, made simple</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202c27;
+      --muted: #6d7771;
+      --paper: #f6f3ed;
+      --white: #fffefa;
+      --green: #355b48;
+      --green-dark: #274635;
+      --line: #e8e5dc;
+      --peach: #f1dfd0;
+      --serif: Georgia, "Times New Roman", serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1180px; margin: auto; padding: 0 34px; }
+    header { height: 82px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; gap: 10px; align-items: center; font-weight: 750; letter-spacing: -.04em; font-size: 22px; }
+    .brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; color: white; background: var(--green); font-family: var(--serif); font-size: 19px; }
+    .header-note { color: var(--muted); font-size: 13px; }
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 48px; padding: 48px 0 42px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 15px 0 14px; max-width: 600px; font: 500 clamp(42px, 5vw, 66px)/1.02 var(--serif); letter-spacing: -.045em; }
+    h1 em { color: var(--green); font-weight: 400; }
+    .hero p { max-width: 470px; color: var(--muted); line-height: 1.7; font-size: 15px; }
+    .hero-art { position: relative; min-height: 245px; display: grid; place-items: center; border-radius: 46% 46% 18px 18px; background: #dce5d8; overflow: hidden; }
+    .sun { position: absolute; width: 178px; height: 178px; top: 26px; right: 38px; border-radius: 50%; background: #f3d9bb; }
+    .plant { position: absolute; left: 36px; bottom: -34px; color: #76917b; font: 150px/1 var(--serif); transform: rotate(-18deg); }
+    .art-label { z-index: 1; margin-top: 40px; padding: 15px 20px; border: 1px solid rgba(255,255,255,.7); border-radius: 999px; background: rgba(255,254,250,.8); color: var(--green-dark); font: italic 17px var(--serif); }
+    .search-panel { display: grid; grid-template-columns: 1.1fr 1fr 1fr auto; gap: 10px; padding: 13px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); box-shadow: 0 12px 35px rgba(37,53,43,.06); }
+    .field { min-width: 0; padding: 3px 14px; border-right: 1px solid var(--line); }
+    .field label, .form-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .field input, .field select, .form-control { width: 100%; padding: 2px 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 14px; }
+    .field select { cursor: pointer; }
+    .primary { border: 0; border-radius: 9px; padding: 0 23px; color: white; background: var(--green); font-size: 13px; font-weight: 700; transition: background .2s, transform .2s; }
+    .primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .results { padding: 52px 0 70px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; margin-bottom: 20px; }
+    h2 { margin: 8px 0 0; font: 500 31px/1.1 var(--serif); letter-spacing: -.025em; }
+    .result-count { color: var(--muted); font-size: 13px; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--white); transition: transform .2s, box-shadow .2s; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(37,53,43,.08); }
+    .card-image { position: relative; height: 172px; display: flex; align-items: end; padding: 16px; overflow: hidden; }
+    .card-image::before, .card-image::after { position: absolute; content: ""; border-radius: 50%; }
+    .card-image::before { width: 180px; height: 180px; right: -14px; top: -34px; background: rgba(255,255,255,.27); }
+    .card-image::after { width: 115px; height: 115px; right: 75px; bottom: -56px; background: rgba(255,255,255,.3); }
+    .tone-1 { background: #d9c8b4; }
+    .tone-2 { background: #c9d6c6; }
+    .tone-3 { background: #e8cbbd; }
+    .image-symbol { position: absolute; right: 30px; top: 22px; color: rgba(54,75,60,.75); font: 74px/1 var(--serif); }
+    .badge { z-index: 1; padding: 7px 10px; border-radius: 999px; background: rgba(255,254,250,.9); color: var(--green-dark); font-size: 10px; font-weight: 750; }
+    .card-body { padding: 17px 18px 18px; }
+    .card-title-row { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+    .card h3 { margin: 0; font: 500 21px var(--serif); }
+    .rating { flex: none; color: #88643f; font-size: 12px; font-weight: 700; }
+    .meta { margin-top: 7px; color: var(--muted); font-size: 12px; }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 19px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .price { color: var(--muted); font-size: 11px; }
+    .price strong { color: var(--ink); font-size: 14px; }
+    .choose { padding: 10px 13px; border: 1px solid #d5ded5; border-radius: 8px; color: var(--green-dark); background: #f3f6f0; font-size: 12px; font-weight: 700; }
+    .choose:hover { background: #e7eee5; }
+    .empty { grid-column: 1 / -1; padding: 35px; border: 1px dashed #c9cec5; border-radius: 12px; color: var(--muted); text-align: center; }
+    footer { display: flex; justify-content: space-between; gap: 20px; padding: 20px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .demo-note { color: #897454; }
+    dialog { width: min(520px, calc(100% - 28px)); max-height: min(90vh, 760px); padding: 0; border: 0; border-radius: 16px; background: var(--white); color: var(--ink); box-shadow: 0 24px 80px rgba(12,30,19,.25); }
+    dialog::backdrop { background: rgba(24,37,29,.48); backdrop-filter: blur(3px); }
+    .dialog-inner { padding: 27px; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: start; gap: 20px; margin-bottom: 22px; }
+    .dialog-head h2 { margin-top: 7px; font-size: 29px; }
+    .close { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); background: white; font-size: 18px; }
+    .salon-summary { margin: 0 0 19px; color: var(--muted); font-size: 13px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin: 15px 0; }
+    .form-group { margin: 15px 0; }
+    .form-control { padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; background: white; }
+    .form-control:focus { border-color: #8ca392; box-shadow: 0 0 0 3px #dce8dd; }
+    .slots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+    .slot { padding: 9px 12px; border: 1px solid #d9ded5; border-radius: 8px; color: var(--green-dark); background: white; font-size: 12px; }
+    .slot:hover, .slot.selected { border-color: var(--green); color: white; background: var(--green); }
+    .slot:disabled { color: #a4aaa2; background: #f1f0eb; cursor: not-allowed; text-decoration: line-through; }
+    .form-error { min-height: 18px; margin: 5px 0; color: #a54b37; font-size: 12px; }
+    .submit { width: 100%; min-height: 46px; margin-top: 5px; }
+    .confirmation { padding: 24px 8px 8px; text-align: center; }
+    .check { width: 50px; height: 50px; display: grid; place-items: center; margin: auto auto 15px; border-radius: 50%; color: var(--green); background: #e8efe7; font-size: 25px; }
+    .confirmation h2 { margin-bottom: 10px; }
+    .confirmation p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .confirmation .primary { min-height: 43px; margin-top: 12px; }
+    @media (max-width: 760px) {
+      .shell { padding: 0 20px; }
+      .hero { grid-template-columns: 1fr; gap: 22px; padding: 34px 0 28px; }
+      .hero-art { min-height: 185px; }
+      .search-panel { grid-template-columns: 1fr 1fr; }
+      .field:nth-child(2) { border-right: 0; }
+      .field:nth-child(3) { border-top: 1px solid var(--line); padding-top: 12px; }
+      .search-panel .primary { min-height: 45px; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .results { padding-top: 39px; }
+    }
+    @media (max-width: 520px) {
+      .shell { padding: 0 16px; }
+      header { height: 68px; }
+      .header-note { max-width: 130px; text-align: right; line-height: 1.4; }
+      .hero { padding-top: 25px; }
+      .hero-art { min-height: 150px; }
+      .cards { grid-template-columns: 1fr; }
+      .card-image { height: 155px; }
+      .section-head { align-items: start; }
+      .result-count { padding-top: 10px; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .dialog-inner { padding: 22px; }
+      footer { flex-direction: column; gap: 7px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="brand"><span class="brand-mark">v</span> Velvet Mirror</div>
+    <div class="header-note">A little time for yourself</div>
+  </header>
+
+  <main>
+    <section class="hero shell">
+      <div>
+        <div class="eyebrow">Good hair days start here</div>
+        <h1>Find your next <em>feel-good</em> appointment.</h1>
+        <p>Discover lovely local salons, find a time that works, and book your next refresh in just a few clicks.</p>
+      </div>
+      <div class="hero-art" aria-label="Abstract illustration of a sunny day">
+        <div class="sun"></div><div class="plant" aria-hidden="true">⌁</div>
+        <div class="art-label">Your time, your style</div>
+      </div>
+    </section>
+
+    <section class="shell" aria-label="Find a salon">
+      <form class="search-panel" id="search-form">
+        <div class="field">
+          <label for="location">Your area</label>
+          <input id="location" type="search" placeholder="City or neighborhood">
+        </div>
+        <div class="field">
+          <label for="service-filter">Service</label>
+          <select id="service-filter">
+            <option value="">All services</option>
+            <option>Haircut</option><option>Color</option><option>Blowout</option><option>Manicure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="date-filter">Appointment date</label>
+          <input id="date-filter" type="date">
+        </div>
+        <button class="primary" type="submit">Find a salon</button>
+      </form>
+    </section>
+
+    <section class="results shell">
+      <div class="section-head">
+        <div><div class="eyebrow">A few local favorites</div><h2>Salons to love</h2></div>
+        <div class="result-count" id="result-count" aria-live="polite"></div>
+      </div>
+      <div class="cards" id="salon-cards"></div>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <span>Velvet Mirror — a demo salon booking experience</span>
+    <span class="demo-note">Sample salons and appointments only. No real booking is sent.</span>
+  </footer>
+
+  <dialog id="booking-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner" id="dialog-content"></div>
+  </dialog>
+
+  <script>
+    const salons = [
+      { id: "fern", name: "Fern & Finch", area: "Downtown", city: "Portland", rating: "4.9", reviews: 128, startingAt: 35, specialty: "Cuts, color & care", tone: "tone-1", symbol: "f", services: [
+        { name: "Haircut", duration: 45, price: 48 }, { name: "Color", duration: 120, price: 110 }, { name: "Blowout", duration: 45, price: 38 }
+      ]},
+      { id: "moss", name: "Moss Studio", area: "Northside", city: "Portland", rating: "4.8", reviews: 94, startingAt: 28, specialty: "Easy, modern styling", tone: "tone-2", symbol: "m", services: [
+        { name: "Haircut", duration: 45, price: 42 }, { name: "Color", duration: 135, price: 125 }, { name: "Manicure", duration: 40, price: 32 }
+      ]},
+      { id: "rose", name: "Rosewood Beauty", area: "Pearl District", city: "Portland", rating: "5.0", reviews: 76, startingAt: 40, specialty: "A fresh take on classic", tone: "tone-3", symbol: "r", services: [
+        { name: "Haircut", duration: 60, price: 55 }, { name: "Blowout", duration: 45, price: 40 }, { name: "Manicure", duration: 45, price: 36 }
+      ]}
+    ];
+    const times = ["9:00 AM", "10:00 AM", "11:30 AM", "1:00 PM", "2:30 PM", "4:00 PM"];
+    const storageKey = "sunday-demo-bookings-v1";
+    let activeSalon = null;
+    let selectedTime = "";
+    let filters = { location: "", service: "", date: "" };
+
+    const cards = document.getElementById("salon-cards");
+    const resultCount = document.getElementById("result-count");
+    const dialog = document.getElementById("booking-dialog");
+    const dialogContent = document.getElementById("dialog-content");
+    const dateFilter = document.getElementById("date-filter");
+
+    function localDateString(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+    dateFilter.min = localDateString(new Date());
+
+    function getBookings() {
+      try {
+        const value = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        return Array.isArray(value) ? value : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function renderSalons() {
+      const found = salons.filter((salon) => {
+        const matchesLocation = !filters.location || `${salon.area} ${salon.city}`.toLowerCase().includes(filters.location.toLowerCase());
+        const matchesService = !filters.service || salon.services.some((service) => service.name === filters.service);
+        return matchesLocation && matchesService;
+      });
+      resultCount.textContent = `${found.length} ${found.length === 1 ? "salon" : "salons"}`;
+      if (!found.length) {
+        cards.innerHTML = '<div class="empty">No salons match those filters yet. Try another area or service.</div>';
+        return;
+      }
+      cards.innerHTML = found.map((salon) => `
+        <article class="card">
+          <div class="card-image ${salon.tone}">
+            <span class="image-symbol" aria-hidden="true">${salon.symbol}</span>
+            <span class="badge">${salon.specialty}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row"><h3>${salon.name}</h3><span class="rating">★ ${salon.rating} <span style="color:#909891;font-weight:500">(${salon.reviews})</span></span></div>
+            <div class="meta">${salon.area}, ${salon.city} · ${salon.services.map((service) => service.name).join(" · ")}</div>
+            <div class="card-bottom"><div class="price">Services from <strong>$${salon.startingAt}</strong></div><button class="choose" type="button" data-salon="${salon.id}">View & book</button></div>
+          </div>
+        </article>`).join("");
+      cards.querySelectorAll("[data-salon]").forEach((button) => {
+        button.addEventListener("click", () => openBooking(button.dataset.salon));
+      });
+    }
+
+    function openBooking(salonId) {
+      activeSalon = salons.find((salon) => salon.id === salonId);
+      selectedTime = "";
+      if (!activeSalon) return;
+      const date = filters.date || localDateString(new Date());
+      const initialService = filters.service && activeSalon.services.some((service) => service.name === filters.service)
+        ? filters.service : activeSalon.services[0].name;
+      dialogContent.innerHTML = `
+        <div class="dialog-head">
+          <div><div class="eyebrow">Make it yours</div><h2 id="dialog-title">Book ${activeSalon.name}</h2></div>
+          <button type="button" class="close" aria-label="Close booking dialog">×</button>
+        </div>
+        <p class="salon-summary">${activeSalon.area}, ${activeSalon.city} · ★ ${activeSalon.rating}</p>
+        <form id="booking-form">
+          <div class="form-row">
+            <div><label class="form-label" for="booking-service">Service</label><select class="form-control" id="booking-service" required>
+              ${activeSalon.services.map((service) => `<option value="${service.name}" ${service.name === initialService ? "selected" : ""}>${service.name} · ${service.duration} min · $${service.price}</option>`).join("")}
+            </select></div>
+            <div><label class="form-label" for="booking-date">Date</label><input class="form-control" id="booking-date" type="date" min="${dateFilter.min}" value="${date}" required></div>
+          </div>
+          <div class="form-group"><span class="form-label">Available times</span><div class="slots" id="time-slots"></div></div>
+          <div class="form-group"><label class="form-label" for="customer-name">Your first name</label><input class="form-control" id="customer-name" type="text" maxlength="60" autocomplete="given-name" placeholder="e.g. Alex" required></div>
+          <div class="form-error" id="form-error" role="alert"></div>
+          <button class="primary submit" type="submit">Confirm demo booking</button>
+        </form>`;
+      dialogContent.querySelector(".close").addEventListener("click", () => dialog.close());
+      dialogContent.querySelector("#booking-service").addEventListener("change", renderTimes);
+      dialogContent.querySelector("#booking-date").addEventListener("change", renderTimes);
+      dialogContent.querySelector("#booking-form").addEventListener("submit", submitBooking);
+      renderTimes();
+      dialog.showModal();
+    }
+
+    function renderTimes() {
+      const date = dialogContent.querySelector("#booking-date").value;
+      const service = dialogContent.querySelector("#booking-service").value;
+      const booked = getBookings().filter((booking) => booking.salonId === activeSalon.id && booking.date === date && booking.service === service).map((booking) => booking.time);
+      const container = dialogContent.querySelector("#time-slots");
+      container.innerHTML = times.map((time) => `<button type="button" class="slot ${selectedTime === time ? "selected" : ""}" data-time="${time}" ${booked.includes(time) ? "disabled" : ""}>${time}</button>`).join("");
+      container.querySelectorAll("[data-time]").forEach((button) => button.addEventListener("click", () => {
+        selectedTime = button.dataset.time;
+        dialogContent.querySelector("#form-error").textContent = "";
+        renderTimes();
+      }));
+    }
+
+    function submitBooking(event) {
+      event.preventDefault();
+      const name = dialogContent.querySelector("#customer-name").value.trim();
+      const service = dialogContent.querySelector("#booking-service").value;
+      const date = dialogContent.querySelector("#booking-date").value;
+      const error = dialogContent.querySelector("#form-error");
+      if (!selectedTime) {
+        error.textContent = "Choose an available time to continue.";
+        return;
+      }
+      if (!name || !date) {
+        error.textContent = "Enter your name and choose a date.";
+        return;
+      }
+      const bookings = getBookings();
+      if (bookings.some((booking) => booking.salonId === activeSalon.id && booking.date === date && booking.service === service && booking.time === selectedTime)) {
+        error.textContent = "That time was just booked. Please choose another.";
+        renderTimes();
+        return;
+      }
+      const booking = { salonId: activeSalon.id, salon: activeSalon.name, name, service, date, time: selectedTime };
+      bookings.push(booking);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(bookings));
+      } catch {
+        error.textContent = "This browser couldn't save the demo booking. Try another browser or allow local storage.";
+        return;
+      }
+      const time = selectedTime;
+      dialogContent.innerHTML = `
+        <div class="confirmation">
+          <div class="check" aria-hidden="true">✓</div>
+          <div class="eyebrow">All set (in this demo)</div>
+          <h2>Looking good, ${escapeHtml(name)}.</h2>
+          <p>Your ${escapeHtml(service.toLowerCase())} at <strong>${escapeHtml(activeSalon.name)}</strong> is saved for <strong>${escapeHtml(formatDate(date))} at ${escapeHtml(time)}</strong> in this browser.</p>
+          <p>This is only a prototype. The salon hasn't received a real booking.</p>
+          <button type="button" class="primary" id="done-button">Back to salons</button>
+        </div>`;
+      dialogContent.querySelector("#done-button").addEventListener("click", () => {
+        dialog.close();
+        renderSalons();
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function formatDate(value) {
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    }
+
+    document.getElementById("search-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      filters = {
+        location: document.getElementById("location").value.trim(),
+        service: document.getElementById("service-filter").value,
+        date: dateFilter.value
+      };
+      renderSalons();
+    });
+    renderSalons();
+  </script>
+</body>
+</html>
